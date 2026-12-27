@@ -34,6 +34,21 @@ var hook = require( 'cjs-sync-hooks' )();
   });
 ```
 
+### Check Whether Middleware Is Registered
+
+`hook.has( hookName, middlewareName )` returns a boolean without running
+the middleware. Both names must be non-empty strings.
+
+```js
+var hooks = require( 'cjs-sync-hooks' )();
+
+hooks.has( 'ping', 'pong' ); // false
+hooks.add( 'ping', 'pong', function(){} );
+hooks.has( 'ping', 'pong' ); // true
+hooks.del( 'ping', 'pong' );
+hooks.has( 'ping', 'pong' ); // false
+```
+
 ### Run Hook Stack
 
 ```js

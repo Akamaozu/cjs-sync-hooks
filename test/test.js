@@ -11,6 +11,7 @@ describe( 'Hook Instance Properties', function(){
   var hook = hooks(),
       expected_props = [
         { name: 'add', type: 'function' },
+        { name: 'has', type: 'function' },
         { name: 'del', type: 'function' },
         { name: 'run', type: 'function' },
         { name: 'end', type: 'function' },
@@ -131,6 +132,38 @@ describe( 'Hook Instance Function Behavior', function(){
       }
 
       assert.equal( failed, true, 'attempt to add second middleware by the same name did not fail' );
+    });
+  });
+
+  describe( 'hook.has', function(){
+    it( 'tracks a registration without running middleware or creating hooks', function(){
+      var hook = hooks();
+
+      assert.strictEqual( hook.has( 'ping', 'pong' ), false );
+      assert.deepEqual( hook.list(), {} );
+      hook.add( 'ping', 'pong', function(){ throw new Error( 'unexpected run' ); } );
+      assert.strictEqual( hook.has( 'ping', 'pong' ), true );
+      assert.strictEqual( hook.has( 'ping', 'other' ), false );
+      assert.strictEqual( hook.has( 'other', 'pong' ), false );
+      assert.strictEqual( hooks().has( 'ping', 'pong' ), false );
+      hook.del( 'ping', 'pong' );
+      assert.strictEqual( hook.has( 'ping', 'pong' ), false );
+    });
+
+    it( 'ignores inherited properties on hooks and middleware', function(){
+      var hook = hooks();
+      hook.add( 'ping', 'pong', function(){} );
+
+      assert.strictEqual( hook.has( 'ping', 'toString' ), false );
+      assert.strictEqual( hook.has( 'constructor', 'name' ), false );
+    });
+
+    it( 'requires two non-empty string names', function(){
+      var hook = hooks();
+      assert.throws( function(){ hook.has( '', 'pong' ); }, /hook name/ );
+      assert.throws( function(){ hook.has( 1, 'pong' ); }, /hook name/ );
+      assert.throws( function(){ hook.has( 'ping', '' ); }, /middleware name/ );
+      assert.throws( function(){ hook.has( 'ping' ); }, /middleware name/ );
     });
   });
 

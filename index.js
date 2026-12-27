@@ -9,6 +9,7 @@ module.exports = function create_instance(){
   api.run = run_stack;
   api.end = end_stack_run;
   api.add = add_middleware;
+  api.has = has_middleware;
   api.del = api.delete = delete_middleware;
   api.list = list_middlewares;
 
@@ -54,11 +55,16 @@ module.exports = function create_instance(){
     if( Object.prototype.toString.call( final_value ) != '[object Undefined]' ) end.val = final_value;
   }
 
-  function delete_middleware( hook, name ){
+  function has_middleware( hook, name ){
     if( typeof hook !== 'string' || !hook ) throw new Error( 'hook name must be a string' );
     if( typeof name !== 'string' || !name ) throw new Error( 'middleware name must be a string' );
 
-    if( map[ hook ] && map[ hook ][ name ] ) delete map[ hook ][ name ];
+    return Object.prototype.hasOwnProperty.call( map, hook ) &&
+           Object.prototype.hasOwnProperty.call( map[ hook ], name );
+  }
+
+  function delete_middleware( hook, name ){
+    if( has_middleware( hook, name ) ) delete map[ hook ][ name ];
   }
 
   function add_middleware( hook, name, middleware ){
